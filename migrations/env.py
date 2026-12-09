@@ -20,6 +20,7 @@ from app.models.project import Project
 from app.models.task import Task
 from app.models.tag import Tag
 from app.models.comment import Comment
+from app.models.attachment import Attachment # <--- ДОБАВЛЕНО
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from app.models.tag import Tag
     from app.models.comment import Comment
     from app.models.user import User
+    from app.models.attachment import Attachment
 
 
 class Task(Base):
@@ -36,3 +37,4 @@ class Task(Base):
     assignee: Mapped["User | None"] = relationship()
     tags: Mapped[List["Tag"]] = relationship(secondary=task_tag, back_populates="tasks")
     comments: Mapped[List["Comment"]] = relationship(back_populates="task")
+    attachments: Mapped[List["Attachment"]] = relationship(back_populates="task")
