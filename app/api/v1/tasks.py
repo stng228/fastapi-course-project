@@ -1,43 +1,50 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.session import get_db
 from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
-from app.services.task_service import task_service
+from app.services.task_service import TaskService
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
 @router.get("", response_model=list[TaskRead])
-def get_tasks() -> list[dict]:
+async def get_tasks(db: AsyncSession = Depends(get_db)):
     """Список всех задач."""
-    return task_service.list()
+    service = TaskService(db)
+    return await service.list()
 
 
 @router.get("/{task_id}", response_model=TaskRead)
-def get_task(task_id: int) -> dict:
+async def get_task(task_id: int, db: AsyncSession = Depends(get_db)):
     """Задача по идентификатору."""
-    task = task_service.get(task_id)
+    service = TaskService(db)
+    task = await service.get(task_id)
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     return task
 
 
 @router.post("", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
-def create_task(payload: TaskCreate) -> dict:
+async def create_task(payload: TaskCreate, db: AsyncSession = Depends(get_db)):
     """Создание задачи."""
-    return task_service.create(payload)
+    service = TaskService(db)
+    return await service.create(payload)
 
 
 @router.put("/{task_id}", response_model=TaskRead)
-def update_task(task_id: int, payload: TaskUpdate) -> dict:
+async def update_task(task_id: int, payload: TaskUpdate, db: AsyncSession = Depends(get_db)):
     """Обновление задачи."""
-    task = task_service.update(task_id, payload)
+    service = TaskService(db)
+    task = await service.update(task_id, payload)
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     return task
 
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_task(task_id: int) -> None:
+async def delete_task(task_id: int, db: AsyncSession = Depends(get_db)):
     """Удаление задачи."""
-    if not task_service.delete(task_id):
+    service = TaskService(db)
+    if not await service.delete(task_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
