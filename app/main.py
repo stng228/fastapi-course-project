@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+
+from app.api.v1 import router as v1_router
+
+app = FastAPI(
+    title="Task Manager API",
+    version="1.0.0",
+    description="Учебный проект по веб-программированию на FastAPI",
+)
+
+app.include_router(v1_router, prefix="/api/v1")
+
+
+@app.get("/", tags=["root"])
+def root() -> dict:
+    return {"message": "Task Manager API", "docs": "/docs", "openapi": "/openapi.json"}
